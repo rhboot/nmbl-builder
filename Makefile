@@ -35,6 +35,9 @@ tarball : nmbl-builder-$(VERSION).tar.xz
 
 clean :
 	@rm -vf nmbl-builder-$(VERSION).tar.xz
+	@rm -vf *.initramfs.img *.uki
+
+include tests/Makefile.tests.mk
 
 .PHONY: all install clean tarball
 
