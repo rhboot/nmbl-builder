@@ -1,0 +1,72 @@
+name: nmbl-builder Tests
+
+on:
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-nmbl-builder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container:
+      image: fedora:latest
+      options: --privileged
+
+    steps:
+      - name: Install needed packages
+        run: |
+          dnf install -y \
+            bash \
+            binutils \
+            btrfs-progs \
+            cpio \
+            dbus-daemon \
+            dhcp-client \
+            dracut \
+            dracut-network \
+            e2fsprogs \
+            findutils \
+            gcc \
+            git \
+            glibc-static \
+            grub2-emu \
+            grub2-tools \
+            grub2-tools-minimal \
+            gzip \
+            kernel-core \
+            kernel-modules \
+            kernel-modules-core \
+            kexec-tools \
+            keyutils \
+            libxcrypt-static \
+            lvm2 \
+            make \
+            openssh-clients \
+            qemu-system-x86 \
+            rsyslog \
+            socat \
+            systemd \
+            systemd-boot-unsigned \
+            systemd-networkd \
+            systemd-ukify \
+            tesseract \
+            tesseract-langpack-eng \
+            util-linux
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run nmbl-builder tests
+        run: |
+          DEBUG=
+          if [ "${{ runner.debug }}" = "1" ]; then
+            DEBUG="-v"
+          fi
+
+          KVER="$(rpm -q kernel-core --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' | tail -n 1)"
+
+          make test KVER="$KVER" DEBUG="$DEBUG"
